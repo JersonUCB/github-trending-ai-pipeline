@@ -1,15 +1,18 @@
 import { createCheerioRouter } from '@crawlee/cheerio';
+import { parseTrendingPage } from './parsers/trendingParser.js';
 
 export const router = createCheerioRouter();
 
-router.addDefaultHandler(async ({ enqueueLinks, request, $, log, pushData }) => {
-    log.info('enqueueing new URLs');
-    await enqueueLinks();
 
-    // Extract title from the page.
-    const title = $('title').text();
-    log.info(`${title}`, { url: request.loadedUrl });
+router.addDefaultHandler(async ({$, body, log, pushData }) => {
+    log.info('Parsing GitHub Trending page...');
 
-    // Save url and title to Dataset - a table-like storage.
-    await pushData({ url: request.loadedUrl, title });
+   // 1. Extraer identidad básica y ranking usando el parser
+    const repositories = parseTrendingPage(body.toString());
+    log.info(`Successfully extracted ${repositories.length} repositories from trending list.`);
+
+    // 2. Guardar en el Dataset
+    if (repositories.length > 0) {
+        await pushData(repositories);
+    }
 });
