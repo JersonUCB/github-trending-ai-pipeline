@@ -1,5 +1,7 @@
 import * as cheerio from 'cheerio';
 import { TrendingRepository } from '../models/trendingRepository.js';
+import { GITHUB_BASE_URL } from '../constants/github.js';
+import { cleanText, parseGitHubCount } from '../utils/parsers.js';
 
 /**
  * Parses the HTML content of the GitHub Trending page and extracts
@@ -17,30 +19,30 @@ export function parseTrendingPage(html: string): TrendingRepository[] {
 
         // 1. Identity & Order
         const rank = index + 1;
-        const url = `https://github.com${relativeUrl}`;
+        const url = `${GITHUB_BASE_URL}${relativeUrl}`;
         const fullName = relativeUrl.replace(/^\//, '');
         const [owner = '', name = ''] = fullName.split('/');
 
-        // 2. Metadata
-        const description = $row.find('p').text().trim() || null;
-        const primaryLanguage = $row.find('[itemprop="programmingLanguage"]').text().trim() || null;
+        // 2. Metadata with targeted selectors and utility functions
+        const descriptionRaw = $row.find('p.col-9').text();
+        const description = cleanText(descriptionRaw);
+
+        const languageRaw = $row.find('[itemprop="programmingLanguage"]').text();
+        const primaryLanguage = cleanText(languageRaw);
 
         // 3. Stats (Footer)
-        const $metaRow = $row.find('div.f6');
+        const $metaRow = $row.find('div.f6'); 
 
-        // Extract total stars (e.g. "10,013")
-        const starsText = $metaRow.find('a[href$="/stargazers"]').text().trim();
-        const stars = parseInt(starsText.replace(/,/g, ''), 10) || 0;
+        const starsText = $metaRow.find('a[href$="/stargazers"]').text();
+        const stars = parseGitHubCount(starsText);
 
-        // Extract total forks (e.g. "1,551")
-        const forksText = $metaRow.find('a[href$="/forks"]').text().trim();
-        const forks = parseInt(forksText.replace(/,/g, ''), 10) || 0;
+        const forksText = $metaRow.find('a[href$="/forks"]').text();
+        const forks = parseGitHubCount(forksText);
 
-        // Extract stars gained today (e.g. "612 stars today")
-        const starsTodayText = $metaRow.find('span.float-sm-right').text().trim();
+        const starsTodayText = $metaRow.find('span.float-sm-right').text();
         const starsTodayMatch = starsTodayText.match(/([\d,]+)\s+stars/i);
         const starsToday = starsTodayMatch
-            ? parseInt(starsTodayMatch[1].replace(/,/g, ''), 10)
+            ? parseGitHubCount(starsTodayMatch[1])
             : null;
 
         repositories.push({
