@@ -1,41 +1,46 @@
-// Crawlee - web scraping and browser automation library (Read more at https://crawlee.dev)
 import { CheerioCrawler } from '@crawlee/cheerio';
-// Apify SDK - toolkit for building Apify Actors (Read more at https://docs.apify.com/sdk/js/)
 import { Actor } from 'apify';
-
-// this is ESM project, and as such, it requires you to specify extensions in your relative imports
-// read more about this here: https://nodejs.org/docs/latest-v18.x/api/esm.html#mandatory-file-extensions
-// note that we need to use `.js` even when inside TS files
 import { router } from './routes.js';
 
 interface Input {
-    startUrls: {
-        url: string;
-        method?: 'GET' | 'HEAD' | 'POST' | 'PUT' | 'DELETE' | 'TRACE' | 'OPTIONS' | 'CONNECT' | 'PATCH';
-        headers?: Record<string, string>;
-        userData: Record<string, unknown>;
-    }[];
-    maxRequestsPerCrawl: number;
+    startUrls?: string[] | { url: string }[];
+    maxRequestsPerCrawl?: number;
 }
 
-// The init() call configures the Actor to correctly work with the Apify-provided environment - mainly the storage infrastructure. It is necessary that every Actor performs an init() call.
+// Inicializar el SDK de Apify
 await Actor.init();
 
-// Structure of input is defined in input_schema.json
-const { startUrls = ['https://apify.com'], maxRequestsPerCrawl = 100 } =
-    (await Actor.getInput<Input>()) ?? ({} as Input);
+// Estructura de input del Actor
+const input = (await Actor.getInput<Input>()) ?? {};
 
-// `checkAccess` flag ensures the proxy credentials are valid, but the check can take a few hundred milliseconds.
-// Disable it for short runs if you are sure your proxy configuration is correct
-const proxyConfiguration = await Actor.createProxyConfiguration({ checkAccess: true });
+// Fallback por defecto a la página de Trending si no hay input configurado
+const startUrls = input.startUrls && input.startUrls.length > 0
+    ? input.startUrls
+    : ['https://github.com/trending'];
+
+const maxRequestsPerCrawl = input.maxRequestsPerCrawl ?? 100;
+
+// Configuración opcional de proxies de Apify (comentado para desarrollo local rápido)
+// const proxyConfiguration = await Actor.createProxyConfiguration();
 
 const crawler = new CheerioCrawler({
-    proxyConfiguration,
+    // proxyConfiguration,
     maxRequestsPerCrawl,
     requestHandler: router,
+    // 🛡️ Forma nativa de Crawlee para inyectar headers HTTP de un navegador real
+    preNavigationHooks: [
+        async (_crawlingContext, requestOptions) => {
+            requestOptions.headers = {
+                ...requestOptions.headers,
+                'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
+                'Accept-Language': 'en-US,en;q=0.9',
+            };
+        },
+    ],
 });
 
+// Ejecutar el crawler con la URL inicial de GitHub Trending
 await crawler.run(startUrls);
 
-// Gracefully exit the Actor process. It's recommended to quit all Actors with an exit()
+// Salida ordenada del proceso del Actor
 await Actor.exit();
