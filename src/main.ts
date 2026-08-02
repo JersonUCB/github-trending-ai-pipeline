@@ -1,6 +1,7 @@
 import { CheerioCrawler } from '@crawlee/cheerio';
 import { Actor } from 'apify';
 import { router } from './routes.js';
+import { GITHUB_TRENDING_URL } from './constants/github.js';
 
 interface Input {
     startUrls?: string[] | { url: string }[];
@@ -15,8 +16,8 @@ const input = (await Actor.getInput<Input>()) ?? {};
 
 // Fallback por defecto a la página de Trending si no hay input configurado
 const startUrls = input.startUrls && input.startUrls.length > 0
-    ? input.startUrls
-    : ['https://github.com/trending'];
+    ? input.startUrls 
+    : [GITHUB_TRENDING_URL];
 
 const maxRequestsPerCrawl = input.maxRequestsPerCrawl ?? 100;
 
