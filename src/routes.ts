@@ -1,18 +1,26 @@
-import { createCheerioRouter } from '@crawlee/cheerio';
-import { parseTrendingPage } from './parsers/trendingParser.js';
+import { createCheerioRouter, CheerioCrawlingContext } from 'crawlee';
+import { Label, PipelineUserData } from './types/pipeline.js';
 
-export const router = createCheerioRouter();
+export type CustomCrawlingContext = CheerioCrawlingContext<PipelineUserData>;
 
+export const router = createCheerioRouter<CustomCrawlingContext>();
 
-router.addDefaultHandler(async ({body, log, pushData }) => {
-    log.info('Parsing GitHub Trending page...');
+// 1. Handler para TRENDING
+router.addHandler(Label.TRENDING, async ({ log }: CustomCrawlingContext) => {
+    log.info('Processing TRENDING page...');
+});
 
-   // 1. Extraer identidad básica y ranking usando el parser
-    const repositories = parseTrendingPage(body.toString());
-    log.info(`Successfully extracted ${repositories.length} repositories from trending list.`);
+// 2. Handler para REPOSITORY
+router.addHandler(Label.REPOSITORY, async ({ log, request }: CustomCrawlingContext) => {
+    log.info(`Processing REPOSITORY page: ${request.url}`);
+    // request.userData.repository
+});
 
-    // 2. Guardar en el Dataset
-    if (repositories.length > 0) {
-        await pushData(repositories);
-    }
+// 3. Handler para README
+router.addHandler(Label.README, async ({ log, request }: CustomCrawlingContext) => {
+    log.info(`Processing README page for: ${request.url}`);
+});
+
+router.addDefaultHandler(async ({ log }: CustomCrawlingContext) => {
+    log.info('Default handler invoked, routing to TRENDING...');
 });

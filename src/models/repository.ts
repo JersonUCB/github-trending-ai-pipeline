@@ -1,30 +1,21 @@
+import { TrendingRepository } from './trendingRepository.js';
+
 /**
- * Represents the main entity of a GitHub repository extracted
- * and structured for AI pipelines consumption and vector database.
+ * Represents a GitHub repository enriched with details
+ * extracted directly from the repository's main page.
  */
-export interface Repository {
-    // Identification
-    rank: number;
-    fullName: string;
-    name: string;
-    owner: string;
-    url: string;
-
-    // Repository metadata
-    description: string | null;
-    primaryLanguage: string | null;
+export interface Repository extends TrendingRepository {
     topics: string[];
+    license?: string | null;
+    website?: string | null;
+}
 
-    // Popularity
-    stars: number;
-    forks: number;
-    starsToday: number | null;
-
-    // Content
+/**
+ * Final consolidated domain entity, ready for AI pipeline consumption,
+ * vector databases, or storage datasets.
+ */
+export interface EnrichedRepository extends Repository {
     readmeMarkdown: string | null;
-
-    // Audit
     scrapedAt: Date;
     actorRunId?: string;
-
 }
