@@ -1,6 +1,7 @@
 import { createCheerioRouter, CheerioCrawlingContext } from 'crawlee';
 import { Label, PipelineUserData } from './types/pipeline.js';
 import { parseTrendingPage } from './parsers/trendingParser.js';
+import { parseRepositoryPage } from './parsers/repositoryParser.js';
 
 export type CustomCrawlingContext = CheerioCrawlingContext<PipelineUserData>;
 
@@ -31,10 +32,16 @@ router.addHandler(Label.TRENDING, async ({ $, log, crawler }: CustomCrawlingCont
 
 
 // 2. Handler para REPOSITORY (Placeholder para el Commit siguiente)
-router.addHandler(Label.REPOSITORY, async ({ log, request }: CustomCrawlingContext) => {
+router.addHandler(Label.REPOSITORY, async ({ $, log, request }: CustomCrawlingContext) => {
     log.info(`[REPOSITORY Handler] Processing: ${request.url}`);
-    const currentRepo = request.userData.repository;
-    log.info(`Repository in context: ${currentRepo.fullName}`);
+    
+    // Tomamos el objeto acumulado que viene de la etapa TRENDING
+    const baseRepo = request.userData.repository;
+
+    // Enriquecemos con los metadatos de la página del repositorio
+    const enrichedRepo = parseRepositoryPage($.html(), baseRepo);
+    
+    log.info(`Extracted metadata for ${enrichedRepo.fullName}. Topics: ${enrichedRepo.topics.length}`);
 });
 
 // 3. Handler para README (Placeholder para el Commit subsiguiente)
