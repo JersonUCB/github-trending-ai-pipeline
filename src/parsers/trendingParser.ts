@@ -1,6 +1,6 @@
 import * as cheerio from 'cheerio';
 import { TrendingRepository } from '../models/trendingRepository.js';
-import { GITHUB_BASE_URL } from '../constants/github.js';
+import { GITHUB_BASE_URL, STARS_TODAY_REGEX  } from '../constants/github.js';
 import { cleanText, parseGitHubCount } from '../utils/parsers.js';
 
 /**
@@ -40,7 +40,7 @@ export function parseTrendingPage(html: string): TrendingRepository[] {
         const forks = parseGitHubCount(forksText);
 
         const starsTodayText = $metaRow.find('span.float-sm-right').text();
-        const starsTodayMatch = starsTodayText.match(/([\d,]+)\s+stars/i);
+        const starsTodayMatch = starsTodayText.match(STARS_TODAY_REGEX);
         const starsToday = starsTodayMatch
             ? parseGitHubCount(starsTodayMatch[1])
             : null;

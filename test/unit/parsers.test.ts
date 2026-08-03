@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { cleanText, parseGitHubCount, normalizeWhitespace } from '../src/utils/parsers.js';
+import { cleanText, parseGitHubCount, normalizeWhitespace } from '../../src/utils/parsers.js';
+
 
 describe('Parser Utilities', () => {
     describe('parseGitHubCount', () => {
