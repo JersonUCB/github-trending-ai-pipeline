@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseTrendingPage } from '../src/parsers/trendingParser.js';
+import { parseTrendingPage } from '../../src/parsers/trendingParser.js';
 
 describe('parseTrendingPage', () => {
     it('should correctly parse a repository row from HTML', () => {

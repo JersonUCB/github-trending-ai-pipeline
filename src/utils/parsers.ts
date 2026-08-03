@@ -16,7 +16,12 @@ export function cleanText(text: string | null | undefined): string | null {
 
 /**
  * Parses GitHub count strings (e.g. "10,013" or "1,551") into raw integers.
- * Returns 0 if parsing fails.
+* TODO: 
+ * Support abbreviated GitHub counters.
+ * Examples:
+ * - 1.2k
+ * - 14k
+ * - 3.4M
  */
 export function parseGitHubCount(text: string | null | undefined): number {
     if (!text) return 0;

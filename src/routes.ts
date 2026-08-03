@@ -4,7 +4,7 @@ import { parseTrendingPage } from './parsers/trendingParser.js';
 export const router = createCheerioRouter();
 
 
-router.addDefaultHandler(async ({$, body, log, pushData }) => {
+router.addDefaultHandler(async ({body, log, pushData }) => {
     log.info('Parsing GitHub Trending page...');
 
    // 1. Extraer identidad básica y ranking usando el parser
