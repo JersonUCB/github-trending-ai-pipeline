@@ -2,6 +2,7 @@ import { CheerioCrawler } from '@crawlee/cheerio';
 import { Actor } from 'apify';
 import { router } from './routes.js';
 import { GITHUB_CONFIG } from './config/index.js';
+import { metrics } from './utils/metrics.js';
 
 interface Input {
     startUrls?: string[] | { url: string }[];
@@ -43,5 +44,8 @@ const crawler = new CheerioCrawler({
 // Ejecutar el crawler con la URL inicial de GitHub Trending
 await crawler.run(startUrls);
 
-// Salida ordenada del proceso del Actor
+// Finalizar métricas e imprimir resumen del pipeline
+metrics.finish();
+console.log(metrics.getSummary());
+
 await Actor.exit();
