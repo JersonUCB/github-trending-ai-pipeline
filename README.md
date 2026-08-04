@@ -12,21 +12,24 @@ An enterprise-ready, progressive crawling pipeline built with **TypeScript**, **
 
 ## 🏗️ Architecture & Pipeline Design
 
+
 The pipeline follows a **3-stage decoupled progressive crawling architecture**, passing state safely between stages using Crawlee's `userData` context and label-based routing.
 
-[Level 1: TRENDING]
-│  ──> Extract top repositories from GitHub Trending
-│  ──> Enqueue repository pages with preserved metadata
-▼
-[Level 2: REPOSITORY]
-│  ──> Extract topics, license, and official website
-│  ──> Enqueue README request with unique keys
-▼
-[Level 3: README]
-──> Extract README raw text/markdown
-──> Track byte size & operational metrics
-──> Persist EnrichedRepository to Apify Dataset
 
+```mermaid
+flowchart TD
+
+
+   A["🌐 GitHub Trending<br/>TRENDING"]
+   B["📦 Repository Page<br/>REPOSITORY"]
+   C["📄 README<br/>README"]
+   D["💾 Apify Dataset<br/>EnrichedRepository"]
+
+
+   A -->|"Extract top repositories"| B
+   B -->|"Extract topics<br/>license & website"| C
+   C -->|"Extract README<br/>track metrics"| D
+```
 ---
 
 ## 📊 Observability & Real-Time Metrics
