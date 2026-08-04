@@ -1,52 +1,51 @@
 import * as cheerio from 'cheerio';
 import { TrendingRepository } from '../models/trendingRepository.js';
-import { GITHUB_BASE_URL, STARS_TODAY_REGEX  } from '../constants/github.js';
-import { cleanText, parseGitHubCount } from '../utils/parsers.js';
+import { GITHUB_CONFIG } from '../config/constants.js';
 
 /**
- * Parses the HTML content of the GitHub Trending page and extracts
- * identity and metadata available on the list view.
+ * Extracts a list of trending repositories from GitHub Trending page HTML string.
  */
 export function parseTrendingPage(html: string): TrendingRepository[] {
     const $ = cheerio.load(html);
     const repositories: TrendingRepository[] = [];
 
-    $('article.Box-row').each((index, element) => {
-        const $row = $(element);
-        const relativeUrl = $row.find('h2.h3 a').attr('href')?.trim() || '';
+    $(GITHUB_CONFIG.SELECTORS.TRENDING_ROW).each((index, element) => {
+        const row = $(element);
 
-        if (!relativeUrl) return;
+        // 1. Owner & Name
+        const titleElement = row.find(GITHUB_CONFIG.SELECTORS.REPOSITORY_TITLE);
+        const relativeUrl = titleElement.attr('href')?.trim() || '';
+        const cleanPath = relativeUrl.replace(/^\//, '');
+        const [owner, name] = cleanPath.split('/');
 
-        // 1. Identity & Order
-        const rank = index + 1;
-        const url = `${GITHUB_BASE_URL}${relativeUrl}`;
-        const fullName = relativeUrl.replace(/^\//, '');
-        const [owner = '', name = ''] = fullName.split('/');
+        if (!owner || !name) {
+            return;
+        }
 
-        // 2. Metadata with targeted selectors and utility functions
-        const descriptionRaw = $row.find('p.col-9').text();
-        const description = cleanText(descriptionRaw);
+        const fullName = `${owner}/${name}`;
+        const url = `${GITHUB_CONFIG.BASE_URL}/${fullName}`;
 
-        const languageRaw = $row.find('[itemprop="programmingLanguage"]').text();
-        const primaryLanguage = cleanText(languageRaw);
+        // 2. Description
+        const description = row.find(GITHUB_CONFIG.SELECTORS.REPOSITORY_DESCRIPTION).text().trim() || null;
 
-        // 3. Stats (Footer)
-        const $metaRow = $row.find('div.f6'); 
+        // 3. Primary Language
+        const primaryLanguage = row.find(GITHUB_CONFIG.SELECTORS.PROGRAMMING_LANGUAGE).text().trim() || null;
 
-        const starsText = $metaRow.find('a[href$="/stargazers"]').text();
-        const stars = parseGitHubCount(starsText);
+        // 4. Stars & Forks total
+        const starsText = row.find(GITHUB_CONFIG.SELECTORS.STARS_TOTAL).text().replace(/,/g, '').trim();
+        const stars = parseInt(starsText, 10) || 0;
 
-        const forksText = $metaRow.find('a[href$="/forks"]').text();
-        const forks = parseGitHubCount(forksText);
+        const forksText = row.find(GITHUB_CONFIG.SELECTORS.FORKS_TOTAL).text().replace(/,/g, '').trim();
+        const forks = parseInt(forksText, 10) || 0;
 
-        const starsTodayText = $metaRow.find('span.float-sm-right').text();
-        const starsTodayMatch = starsTodayText.match(STARS_TODAY_REGEX);
-        const starsToday = starsTodayMatch
-            ? parseGitHubCount(starsTodayMatch[1])
-            : null;
+        // 5. Stars Today
+        const starsTodayElement = row.find(GITHUB_CONFIG.SELECTORS.STARS_TODAY);
+        const starsTodayText = starsTodayElement.text().replace(/,/g, '').trim();
+        const starsTodayMatch = starsTodayText.match(/(\d+)\s+stars\s+today/i) || starsTodayText.match(/\d+/);
+        const starsToday = starsTodayMatch ? parseInt(starsTodayMatch[1] || starsTodayMatch[0], 10) : 0;
 
         repositories.push({
-            rank,
+            rank: index + 1,
             owner,
             name,
             fullName,
