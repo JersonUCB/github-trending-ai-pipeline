@@ -1,4 +1,5 @@
 import { TrendingRepository } from './trendingRepository.js';
+import { DocumentChunk } from '../ai/models/documentChunk.js';
 
 /**
  * Represents a GitHub repository enriched with details
@@ -18,4 +19,9 @@ export interface EnrichedRepository extends Repository {
     readmeMarkdown: string | null;
     scrapedAt: Date;
     actorRunId?: string;
+    aiData?: {
+        cleanedMarkdown: string;
+        summary: string;
+        chunks: DocumentChunk[];
+    };
 }
