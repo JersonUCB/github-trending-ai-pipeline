@@ -1,30 +1,94 @@
 # 🚀 GitHub Trending AI Pipeline
 
-An automated Web Scraping & AI Data Pipeline built with **TypeScript**, **Crawlee**, and **Apify**. It ingests daily trending GitHub repositories, enriches them with markdown content and metadata, and prepares structured data for AI consumption (LLMs & Vector Databases).
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.0+-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Crawlee](https://img.shields.io/badge/Crawlee-3.x-FF6B6B?style=flat-square)](https://crawlee.dev/)
+[![Apify SDK](https://img.shields.io/badge/Apify_SDK-3.x-0284C7?style=flat-square)](https://docs.apify.com/sdk/js/)
+[![Vitest](https://img.shields.io/badge/Tested_with-Vitest-6E9F18?style=flat-square&logo=vitest&logoColor=white)](https://vitest.dev/)
+[![ESLint](https://img.shields.io/badge/Code_Style-ESLint-4B32C3?style=flat-square&logo=eslint&logoColor=white)](https://eslint.org/)
 
-## 🛠️ Architecture & Data Evolution
+An enterprise-ready, progressive crawling pipeline built with **TypeScript**, **Crawlee**, and the **Apify SDK** to extract, enrich, and process repository metrics and README content from GitHub Trending.
 
-The project follows a modular **ETL (Extract, Transform, Load)** pipeline:
+---
 
-1. **Extraction (Staging):** Scrapes identity & popularity metrics from GitHub Trending (`TrendingRepository`).
-2. **Enrichment (Target):** Navigates to individual repositories to extract READMEs and full metrics (`Repository`).
-3. **AI Pipeline (Upcoming):** Processes extracted content for embeddings and semantic summary.
+## 🏗️ Architecture & Pipeline Design
 
-## 🗺️ Project Roadmap
+The pipeline follows a **3-stage decoupled progressive crawling architecture**, passing state safely between stages using Crawlee's `userData` context and label-based routing.
 
-- [x] **`feature/project-setup`**: Base architecture, TypeScript & Crawlee setup.
-- [x] **`feature/trending-scraper`**: Basic identity scraper for GitHub Trending.
-- [x] **`feature/repository-metadata`**: `TrendingRepository` DTO and metadata extraction (`stars`, `forks`, `language`).
-- [x] **`feature/parser-refactor`**: Utility functions, clean architecture refactor & unit tests.
-- [ ] **`feature/readme-enrichment`**: Detail navigation & markdown extraction.
-- [ ] **`feature/ai-analysis`**: LLM summary generation & vector embedding preparation.
-- [ ] **`feature/api`**: Exposing parsed data via REST API.
+[Level 1: TRENDING]
+│  ──> Extract top repositories from GitHub Trending
+│  ──> Enqueue repository pages with preserved metadata
+▼
+[Level 2: REPOSITORY]
+│  ──> Extract topics, license, and official website
+│  ──> Enqueue README request with unique keys
+▼
+[Level 3: README]
+──> Extract README raw text/markdown
+──> Track byte size & operational metrics
+──> Persist EnrichedRepository to Apify Dataset
 
-## 🧪 Running Tests & Local Execution
+---
 
-```bash
-# Run the Actor locally
+## 📊 Observability & Real-Time Metrics
+
+Built with production readiness in mind, the pipeline incorporates structured logging per stage (`[TRENDING]`, `[REPOSITORY]`, `[README]`) and an in-memory `MetricsTracker` providing an execution summary upon completion:
+
+```text
+========================================
+       PIPELINE EXECUTION SUMMARY
+========================================
+Discovered Repositories : 16
+Processed Repositories  : 16
+READMEs Extracted       : 16
+Failed Operations       : 0
+Average README Size     : 17.61 KB
+Elapsed Time            : 4.84s
+========================================
+
+🛠️ Project Structure
+src/
+├── config/             # Centralized constants, limits, and CSS selectors
+├── models/             # Strongly-typed domain interfaces (Trending, Repository, Enriched)
+├── parsers/            # Pure, unit-tested HTML parsers (Cheerio)
+├── types/              # Pipeline user data & label enums
+├── utils/              # Metrics tracking & observability helpers
+├── main.ts             # Actor entry point & CheerioCrawler setup
+└── routes.ts           # Label-based request router
+
+
+🚦 Getting Started
+Prerequisites
+⚬	Node.js >= 20.0.0
+⚬	npm >= 9.0.0
+
+
+Installation
+git clone [https://github.com/tu-usuario/github-trending-ai-pipeline.git](https://github.com/tu-usuario/github-trending-ai-pipeline.git)
+cd github-trending-ai-pipeline
+npm install
+
+
+Build & Execution
+# Build TypeScript
+npm run build
+
+# Run Actor locally
 npm start
 
-# Run unit tests
+
+🧪 Testing & Quality Assurance
+All parser functions and utility modules are backed by unit tests written with Vitest.
+
+# Run ESLint check
+npm run lint
+
+# Run Unit Test Suite
 npm test
+
+
+
+🛣️ Roadmap
+⚬	[x] Sprint 1-5: Core progressive crawling engine (Trending ‭$\rightarrow$‬ Repository ‭$\rightarrow$‬ README).
+⚬	[x] Sprint 6 (Phase A): Production Readiness (Observability, Metrics, Centralized Config, Robust Error Handling).
+⚬	[ ] Sprint 7 (Phase B): AI Pipeline Integration (README Cleaning, Chunking & Summarization).
+⚬	[ ] Sprint 8 (Phase C): GitHub Actions CI/CD, Badges, and Apify Console deployment.

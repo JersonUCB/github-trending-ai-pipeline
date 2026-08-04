@@ -1,5 +1,6 @@
 import * as cheerio from 'cheerio';
 import { Repository, EnrichedRepository } from '../models/repository.js';
+import { GITHUB_CONFIG } from '../config/constants.js';
 
 /**
  * Extracts README content from GitHub repository page HTML string
@@ -11,13 +12,11 @@ export function parseReadmePage(
     actorRunId?: string
 ): EnrichedRepository {
     const $ = cheerio.load(html);
-
-    // En GitHub, el contenido del README se encuentra habitualmente dentro de un container como .markdown-body o article
+    
     let readmeMarkdown: string | null = null;
-    const readmeElement = $('article.markdown-body');
+    const readmeElement = $(GITHUB_CONFIG.SELECTORS.README_BODY);
 
     if (readmeElement.length > 0) {
-        // Extraemos el texto estructurado o HTML interno
         readmeMarkdown = readmeElement.text().trim() || null;
     }
 
