@@ -1,5 +1,4 @@
 import { describe, it, expect } from 'vitest';
-import * as cheerio from 'cheerio';
 import { parseRepositoryPage } from '../../src/parsers/repositoryParser.js';
 import { TrendingRepository } from '../../src/models/trendingRepository.js';
 

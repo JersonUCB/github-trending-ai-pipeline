@@ -1,7 +1,8 @@
-import { createCheerioRouter, CheerioCrawlingContext } from 'crawlee';
+import { createCheerioRouter, CheerioCrawlingContext, Dataset } from 'crawlee';
 import { Label, PipelineUserData } from './types/pipeline.js';
 import { parseTrendingPage } from './parsers/trendingParser.js';
 import { parseRepositoryPage } from './parsers/repositoryParser.js';
+import { parseReadmePage } from './parsers/readmeParser.js';
 
 export type CustomCrawlingContext = CheerioCrawlingContext<PipelineUserData>;
 
@@ -31,8 +32,8 @@ router.addHandler(Label.TRENDING, async ({ $, log, crawler }: CustomCrawlingCont
 });
 
 
-// 2. Handler para REPOSITORY (Placeholder para el Commit siguiente)
-router.addHandler(Label.REPOSITORY, async ({ $, log, request }: CustomCrawlingContext) => {
+// 2. Handler para REPOSITORY : Encola la vista del README o extrae directo
+router.addHandler(Label.REPOSITORY, async ({ $, log, crawler, request }: CustomCrawlingContext) => {
     log.info(`[REPOSITORY Handler] Processing: ${request.url}`);
     
     // Tomamos el objeto acumulado que viene de la etapa TRENDING
@@ -42,11 +43,28 @@ router.addHandler(Label.REPOSITORY, async ({ $, log, request }: CustomCrawlingCo
     const enrichedRepo = parseRepositoryPage($.html(), baseRepo);
     
     log.info(`Extracted metadata for ${enrichedRepo.fullName}. Topics: ${enrichedRepo.topics.length}`);
+
+    // Encolamos el README (usualmente la misma URL del repo o el raw del readme)
+    await crawler.addRequests([{
+        url: request.url,
+        label: Label.README,
+        userData: {
+            repository: enrichedRepo,
+        },
+    }]);
 });
 
-// 3. Handler para README (Placeholder para el Commit subsiguiente)
-router.addHandler(Label.README, async ({ log, request }: CustomCrawlingContext) => {
-    log.info(`[README Handler] Processing: ${request.url}`);
+// 3. Handler para README: Parsea el README y guarda los resultados en el Dataset
+router.addHandler(Label.README, async ({ $, log, request }: CustomCrawlingContext) => {
+    log.info(`[README Handler] Processing README for: ${request.url}`);
+
+    const repoMetadata = request.userData.repository as any;
+    const finalEnrichedRepo = parseReadmePage($.html(), repoMetadata);
+
+    log.info(`Successfully parsed README for ${finalEnrichedRepo.fullName}`);
+    
+    // Guardamos la entidad final en el Dataset
+    await Dataset.pushData(finalEnrichedRepo);
 });
 
 router.addDefaultHandler(async ({ log }: CustomCrawlingContext) => {
