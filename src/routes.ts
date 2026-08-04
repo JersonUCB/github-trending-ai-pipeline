@@ -52,10 +52,11 @@ router.addHandler(Label.REPOSITORY, async ({ $, log, crawler, request }: CustomC
 
         log.info(`[REPOSITORY] Metadata extracted for ${enrichedRepo.fullName}. Topics: ${enrichedRepo.topics.length}`);
 
-        // Encolar solicitud para README
+        // Encolar solicitud para README con uniqueKey explícito
         await crawler.addRequests([{
             url: request.url,
             label: Label.README,
+            uniqueKey: `${request.url}#README`, // 🔑 Evita que la RequestQueue ignore la solicitud por duplicado
             userData: {
                 repository: enrichedRepo,
             },

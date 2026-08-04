@@ -3,9 +3,10 @@ import { Actor } from 'apify';
 import { router } from './routes.js';
 import { GITHUB_CONFIG } from './config/index.js';
 import { metrics } from './utils/metrics.js';
+import { Label } from './types/pipeline.js';
 
 interface Input {
-    startUrls?: string[] | { url: string }[];
+    startUrls?: string[] | { url: string; label?: string }[];
     maxRequestsPerCrawl?: number;
 }
 
@@ -15,21 +16,16 @@ await Actor.init();
 // Estructura de input del Actor
 const input = (await Actor.getInput<Input>()) ?? {};
 
-// Fallback por defecto a la página de Trending si no hay input configurado
+/// Aseguramos que la solicitud inicial tenga explícitamente el label TRENDING
 const startUrls = input.startUrls && input.startUrls.length > 0
     ? input.startUrls 
-    : [GITHUB_CONFIG.TRENDING_URL];
+    : [{ url: GITHUB_CONFIG.TRENDING_URL, label: Label.TRENDING }];
 
 const maxRequestsPerCrawl = input.maxRequestsPerCrawl ?? 100;
 
-// Configuración opcional de proxies de Apify (comentado para desarrollo local rápido)
-// const proxyConfiguration = await Actor.createProxyConfiguration();
-
 const crawler = new CheerioCrawler({
-    // proxyConfiguration,
     maxRequestsPerCrawl,
     requestHandler: router,
-    // 🛡️ Forma nativa de Crawlee para inyectar headers HTTP de un navegador real
     preNavigationHooks: [
         async (_crawlingContext, requestOptions) => {
             requestOptions.headers = {
@@ -41,7 +37,6 @@ const crawler = new CheerioCrawler({
     ],
 });
 
-// Ejecutar el crawler con la URL inicial de GitHub Trending
 await crawler.run(startUrls);
 
 // Finalizar métricas e imprimir resumen del pipeline
