@@ -1,0 +1,14 @@
+{
+  "title": "GitHub Trending AI Pipeline Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "maxRepositories": {
+      "title": "Maximum repositories",
+      "type": "integer",
+      "description": "Maximum number of repositories to process.",
+      "default": 20
+    }
+  },
+  "required": []
+}
