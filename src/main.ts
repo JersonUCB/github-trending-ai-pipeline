@@ -21,7 +21,7 @@ const startUrls = input.startUrls && input.startUrls.length > 0
     ? input.startUrls 
     : [{ url: GITHUB_CONFIG.TRENDING_URL, label: Label.TRENDING }];
 
-const maxRequestsPerCrawl = input.maxRequestsPerCrawl ?? 100;
+const maxRequestsPerCrawl = input.maxRequestsPerCrawl ?? 20;
 
 const crawler = new CheerioCrawler({
     maxRequestsPerCrawl,
