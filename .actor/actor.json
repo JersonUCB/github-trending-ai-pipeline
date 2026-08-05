@@ -1,0 +1,11 @@
+{
+    "actorSpecification": 1,
+    "name": "github-trending-ai-pipeline",
+    "title": "GitHub Trending AI Pipeline",
+    "description": "Extracts trending GitHub repos, cleans Markdown, and structures RAG-ready document chunks.",
+    "version": "1.0",
+    "meta": {
+        "templateId": "project_cheerio_crawler_ts"
+    },
+    "dockerfile": "./Dockerfile"
+}
