@@ -1,12 +1,14 @@
 # 🚀 GitHub Trending AI Pipeline
 
+[![CI Pipeline](https://img.shields.io/github/actions/workflow/status/JersonUCB/github-trending-ai-pipeline/ci.yml?branch=main&style=flat-square&logo=github&label=CI%20Pipeline)](https://github.com/JersonUCB/github-trending-ai-pipeline/actions)
+[![Coverage](https://img.shields.io/badge/Coverage-97%25-brightgreen?style=flat-square&logo=vitest&logoColor=white)](https://vitest.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0+-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Crawlee](https://img.shields.io/badge/Crawlee-3.x-FF6B6B?style=flat-square)](https://crawlee.dev/)
 [![Apify SDK](https://img.shields.io/badge/Apify_SDK-3.x-0284C7?style=flat-square)](https://docs.apify.com/sdk/js/)
 [![Vitest](https://img.shields.io/badge/Tested_with-Vitest-6E9F18?style=flat-square&logo=vitest&logoColor=white)](https://vitest.dev/)
 [![ESLint](https://img.shields.io/badge/Code_Style-ESLint-4B32C3?style=flat-square&logo=eslint&logoColor=white)](https://eslint.org/)
 
-An enterprise-ready, progressive crawling pipeline built with **TypeScript**, **Crawlee**, and the **Apify SDK** to extract, enrich, and process repository metrics and README content from GitHub Trending.
+An enterprise-ready, progressive crawling pipeline built with **TypeScript**, **Crawlee**, and the **Apify SDK** to extract, clean, and structure GitHub Trending repositories into RAG-ready document chunks for Vector Databases and AI Backends.
 
 ---
 
